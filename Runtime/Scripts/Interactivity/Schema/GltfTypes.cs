@@ -129,6 +129,15 @@ namespace UnityGLTF.Interactivity
     [Serializable]
     public class GltfTypes
     {
+        private static System.Collections.Generic.IEnumerable<System.Reflection.Assembly> GetLoadedAssemblies()
+        {
+#if UNITY_6000_6_OR_NEWER
+            return UnityEngine.Assemblies.CurrentAssemblies.GetLoadedAssemblies();
+#else
+            return AppDomain.CurrentDomain.GetAssemblies();
+#endif
+        }
+
         public const string Bool = "bool";
         public const string Int = "int";
         public const string Float = "float";
@@ -464,7 +473,7 @@ namespace UnityGLTF.Interactivity
             {
                 // Full name without assembly, or an assembly qualified name of another assembly version
                 var fullName = typeName.Split(',')[0].Trim();
-                foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
+                foreach (var assembly in GetLoadedAssemblies())
                 {
                     type = assembly.GetType(fullName, false);
                     if (type != null)

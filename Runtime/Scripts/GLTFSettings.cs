@@ -335,7 +335,11 @@ namespace UnityGLTF
 			    return TypeCache.GetTypesDerivedFrom<T>().ToList();
 #else
 			    var types = new List<Type>();
+#if UNITY_6000_6_OR_NEWER
+			    foreach (var assembly in UnityEngine.Assemblies.CurrentAssemblies.GetLoadedAssemblies())
+#else
 			    foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
+#endif
 			    {
 				    try
 				    {
