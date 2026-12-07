@@ -4,6 +4,9 @@ All notable changes to this package will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
+## [unreleased]
+- fix: `KHR_animation_pointer`: animated `baseColorFactor` alpha was imported with the values of the blue channel
+
 ## [2.25.1]
 - fix: Canvas export plugin (experimental): compile errors when the `com.unity.ugui` package is not installed. Without it, the plugin now shows a warning and exports nothing
 - fix: obsolete `ShaderUtil.ShaderPropertyType` / `ShaderUtil.GetPropertyType` warnings in Unity 6.6

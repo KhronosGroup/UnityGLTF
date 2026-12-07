@@ -140,7 +140,7 @@ namespace UnityGLTF.Plugins
                         var frameData4 = primaryData.AsFloat4s[index];
                         if (map.PropertyType == MaterialPointerPropertyMap.PropertyTypeOption.SRGBColor)
                         {
-                            Color gammaColor = new Color(frameData4.x, frameData4.y, frameData4.z, frameData4.z).gamma;
+                            Color gammaColor = new Color(frameData4.x, frameData4.y, frameData4.z, frameData4.w).gamma;
                             primary[0] = gammaColor.r;
                             primary[1] = gammaColor.g;
                             primary[2] = gammaColor.b;
