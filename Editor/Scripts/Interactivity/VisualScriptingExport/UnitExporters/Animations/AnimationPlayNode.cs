@@ -73,8 +73,8 @@ namespace UnityGLTF.Interactivity.VisualScripting.Export
             var clipRef = AnimationHelper.GetAnimationClipRef(unitExporter, animationId);
             var node = unitExporter.CreateNode<Animation_StartNode>();
             node.ValueIn(Animation_StartNode.IdValueAnimationRef).ConnectToSource(clipRef);
-            node.ValueInConnection[Animation_StartNode.IdValueSpeed].Value = 1f;
-            node.ValueInConnection[Animation_StartNode.IdValueStartTime].Value = 0.0f;
+            node.ValueIn(Animation_StartNode.IdValueSpeed).SetValue(1f);
+            node.ValueIn(Animation_StartNode.IdValueStartTime).SetValue(0f);
 
             if (clip != null && !clip.isLooping && clip.wrapMode != WrapMode.Loop)
             {
