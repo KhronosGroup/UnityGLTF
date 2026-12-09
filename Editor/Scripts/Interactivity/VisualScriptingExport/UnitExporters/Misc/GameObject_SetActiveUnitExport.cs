@@ -23,9 +23,12 @@ namespace UnityGLTF.Interactivity.VisualScripting.Export
             
             var visibleNode = unitExporter.CreateNode<Pointer_SetNode>();
             var selectableNode = unitExporter.CreateNode<Pointer_SetNode>();
+            // inactive GameObjects get no pointer events in Unity: hoverability follows too
+            var hoverableNode = unitExporter.CreateNode<Pointer_SetNode>();
 
             VisibleExtensionHelper.AddExtension(unitExporter, unit, visibleNode);
             SelectableExtensionHelper.AddExtension(unitExporter, unit, selectableNode);
+            HoverableExtensionHelper.AddExtension(unitExporter, unit, hoverableNode);
             
             visibleNode.FlowIn(Pointer_SetNode.IdFlowIn).MapToControlInput(unit.enter);
             
@@ -41,7 +44,14 @@ namespace UnityGLTF.Interactivity.VisualScripting.Export
                 unit.target, SelectableExtensionHelper.PointerTemplateRef,
                 GltfTypes.Bool);
             
-            selectableNode.FlowOut(Pointer_SetNode.IdFlowOut).MapToControlOutput(unit.exit);
+            selectableNode.FlowOut(Pointer_SetNode.IdFlowOut)
+                .ConnectToFlowDestination(hoverableNode.FlowIn(Pointer_SetNode.IdFlowIn));
+            PointersHelperVS.SetupPointerTemplateAndTargetInput(hoverableNode,
+                PointersHelper.IdPointerNodeRef,
+                unit.target, HoverableExtensionHelper.PointerTemplateRef,
+                GltfTypes.Bool);
+
+            hoverableNode.FlowOut(Pointer_SetNode.IdFlowOut).MapToControlOutput(unit.exit);
             return true;
         }
     }

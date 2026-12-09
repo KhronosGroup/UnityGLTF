@@ -43,6 +43,8 @@ namespace UnityGLTF.Interactivity.Export
         public static readonly string IdPointerSelectabilityByIndex = $"{IdPointerTemplNodeByIndex}/extensions/{KHR_node_selectability_Factory.EXTENSION_NAME}/{nameof(KHR_node_selectability.selectable)}";
         public static readonly string IdPointerVisibilityRef = $"{IdPointerTemplNodeByRef}/extensions/{KHR_node_visibility_Factory.EXTENSION_NAME}/{nameof(KHR_node_visibility.visible)}"; 
         public static readonly string IdPointerSelectabilityRef = $"{IdPointerTemplNodeByRef}/extensions/{KHR_node_selectability_Factory.EXTENSION_NAME}/{nameof(KHR_node_selectability.selectable)}";
+        public static readonly string IdPointerHoverabilityByIndex = $"{IdPointerTemplNodeByIndex}/extensions/{KHR_node_hoverability_Factory.EXTENSION_NAME}/{nameof(KHR_node_hoverability.hoverable)}";
+        public static readonly string IdPointerHoverabilityRef = $"{IdPointerTemplNodeByRef}/extensions/{KHR_node_hoverability_Factory.EXTENSION_NAME}/{nameof(KHR_node_hoverability.hoverable)}";
 
         
         public static void AddPointerTemplateValueInput(GltfInteractivityNode node, string pointerId, int? index = null)

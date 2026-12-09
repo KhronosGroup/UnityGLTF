@@ -420,6 +420,44 @@ namespace UnityGLTF.Interactivity.Export
             exporter.DeclareExtensionUsage(KHR_node_hoverability_Factory.EXTENSION_NAME, false);
         }
 
+        /// <summary>Sets the initial hoverable value (adds the extension if needed).</summary>
+        public void AddHoverabilityExtensionToNode(Node node, bool initValue)
+        {
+            if (node == null)
+                return;
+
+            var nodeExtensions = node.Extensions;
+            if (nodeExtensions == null)
+            {
+                nodeExtensions = new Dictionary<string, IExtension>();
+                node.Extensions = nodeExtensions;
+            }
+            if (!nodeExtensions.TryGetValue(KHR_node_hoverability_Factory.EXTENSION_NAME, out var nodeExtension))
+                nodeExtensions.Add(KHR_node_hoverability_Factory.EXTENSION_NAME, new KHR_node_hoverability() { hoverable = initValue });
+            else
+                (nodeExtension as KHR_node_hoverability).hoverable = initValue;
+
+            exporter.DeclareExtensionUsage(KHR_node_hoverability_Factory.EXTENSION_NAME, false);
+        }
+
+        public void AddHoverabilityExtensionToAllNodes()
+        {
+            foreach (var node in ActiveGltfRoot.Nodes)
+            {
+                var nodeExtensions = node.Extensions;
+                if (nodeExtensions == null)
+                {
+                    nodeExtensions = new Dictionary<string, IExtension>();
+                    node.Extensions = nodeExtensions;
+                }
+
+                if (!nodeExtensions.ContainsKey(KHR_node_hoverability_Factory.EXTENSION_NAME))
+                    nodeExtensions.Add(KHR_node_hoverability_Factory.EXTENSION_NAME, new KHR_node_hoverability());
+            }
+
+            exporter.DeclareExtensionUsage(KHR_node_hoverability_Factory.EXTENSION_NAME, false);
+        }
+
         public void AddVisibilityExtensionToNode(int nodeIndex)
         {
             if (nodeIndex == -1)
@@ -1606,7 +1644,8 @@ namespace UnityGLTF.Interactivity.Export
         
         protected void AddSelectabilityExtensionToInvisibleNodes()
         {
-            // Ensure initial invisible nodes also gets unselectable 
+            // Ensure initial invisible nodes also get unselectable and unhoverable, like inactive GameObjects in
+            // Unity (KHR_node_visibility doesn't affect selection/hover: hidden nodes would still catch the rays)
             
             foreach (var node in this.exporter.GetRoot().Nodes)
             {
@@ -1614,7 +1653,10 @@ namespace UnityGLTF.Interactivity.Export
                 {
                     var visible = (nodeVisibilityExtension as KHR_node_visibility).visible;
                     if (!visible)
+                    {
                         AddSelectabilityExtensionToNode(node, visible);
+                        AddHoverabilityExtensionToNode(node, visible);
+                    }
                 }
             }
         }

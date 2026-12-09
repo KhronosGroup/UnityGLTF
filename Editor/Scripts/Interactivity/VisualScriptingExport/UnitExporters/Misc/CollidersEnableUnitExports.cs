@@ -49,8 +49,11 @@ namespace UnityGLTF.Interactivity.VisualScripting.Export
         {
             var unit = unitExporter.unit as SetMember;
             var selectableNode = unitExporter.CreateNode<Pointer_SetNode>();
+            // a disabled collider gets neither clicks nor pointer enter/exit in Unity
+            var hoverableNode = unitExporter.CreateNode<Pointer_SetNode>();
             
             SelectableExtensionHelper.AddExtension(unitExporter, unit, selectableNode);
+            HoverableExtensionHelper.AddExtension(unitExporter, unit, hoverableNode);
 
             selectableNode.FlowIn(Pointer_SetNode.IdFlowIn).MapToControlInput(unit.assign);
             PointersHelperVS.SetupPointerTemplateAndTargetInput(selectableNode,
@@ -58,8 +61,16 @@ namespace UnityGLTF.Interactivity.VisualScripting.Export
                 unit.target, SelectableExtensionHelper.PointerTemplateRef,
                 GltfTypes.Bool);
             selectableNode.ValueIn(Pointer_SetNode.IdValue).MapToInputPort(unit.input);
+
+            selectableNode.FlowOut(Pointer_SetNode.IdFlowOut)
+                .ConnectToFlowDestination(hoverableNode.FlowIn(Pointer_SetNode.IdFlowIn));
+            PointersHelperVS.SetupPointerTemplateAndTargetInput(hoverableNode,
+                PointersHelper.IdPointerNodeRef,
+                unit.target, HoverableExtensionHelper.PointerTemplateRef,
+                GltfTypes.Bool);
+            hoverableNode.ValueIn(Pointer_SetNode.IdValue).MapToInputPort(unit.input);
             
-            selectableNode.FlowOut(Pointer_SetNode.IdFlowOut).MapToControlOutput(unit.assigned);
+            hoverableNode.FlowOut(Pointer_SetNode.IdFlowOut).MapToControlOutput(unit.assigned);
             return true;
         }
     }

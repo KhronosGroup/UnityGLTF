@@ -14,24 +14,14 @@ namespace UnityGLTF.Interactivity.VisualScripting.Export
         public static void AddExtension(UnitExporter unitExporter, IUnit unit, GltfInteractivityExportNode node)
         {
             if (ValueInputHelper.TryGetValueInput(unit.valueInputs, "value", out var valueInput))
-            {
                 node.ValueIn(Pointer_SetNode.IdValue).MapToInputPort(valueInput);
-            
-                // Add Extension
-                if (!unitExporter.IsInputLiteralOrDefaultValue(valueInput, out var defaultValue))
-                {
-                    unitExporter.vsExportContext.AddVisibilityExtensionToAllNodes();
-                }
-                else
-                {
-                    if (defaultValue is GameObject go && go != null)
-                    {
-                        var nodeIndex = unitExporter.vsExportContext.exporter.GetTransformIndex(go.transform);
-                        unitExporter.vsExportContext.AddVisibilityExtensionToNode(nodeIndex);
-                    }
-                }
-            }
 
+            // Add Extension to the node the unit targets (not to the value input)
+            var nodeIndex = TargetNodeHelper.GetTargetNodeIndex(unitExporter, unit, out var isStatic);
+            if (isStatic)
+                unitExporter.vsExportContext.AddVisibilityExtensionToNode(nodeIndex);
+            else
+                unitExporter.vsExportContext.AddVisibilityExtensionToAllNodes();
         }
     }
 }
