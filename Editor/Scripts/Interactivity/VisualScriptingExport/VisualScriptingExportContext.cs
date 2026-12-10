@@ -244,10 +244,17 @@ namespace UnityGLTF.Interactivity.VisualScripting
                 {
                     varValue = varDeclaration.value;
                     cSharpVarType = varDeclaration.typeHandle.Identification;
+                    if (string.IsNullOrEmpty(cSharpVarType))
+                    {
+                        // e.g. declared through VariableDeclarations.Set(name, value) from code, which leaves the type empty
+                        UnitExportLogging.AddErrorLog(unit, $"Variable \"{varName}\" ({unit.kind}) has no type. Select a type for it in the Variables panel.");
+                        cSharpVarType = null;
+                        return null;
+                    }
                 }
                 else
                 {
-                    UnitExportLogging.AddErrorLog(unit, "Variable not found");
+                    UnitExportLogging.AddErrorLog(unit, $"Variable \"{varName}\" ({unit.kind}) not found");
                     return null;
                 }
             }
@@ -259,7 +266,7 @@ namespace UnityGLTF.Interactivity.VisualScripting
 
             if (cSharpVarType == null)
             {
-                UnitExportLogging.AddErrorLog(unit, "Unkknown variable type");
+                UnitExportLogging.AddErrorLog(unit, $"Variable \"{varName}\" ({unit.kind}) has an unknown type");
                 return null;
             }
 
@@ -268,7 +275,7 @@ namespace UnityGLTF.Interactivity.VisualScripting
                 var typeIndex = GltfTypes.TypeIndex(cSharpVarType);
                 if (typeIndex == -1)
                 {
-                    UnitExportLogging.AddErrorLog(unit, "Unsupported type");
+                    UnitExportLogging.AddErrorLog(unit, $"Variable \"{varName}\" ({unit.kind}) has a type that can't be exported: {cSharpVarType}");
                     return null;
                 }
             }
@@ -280,10 +287,10 @@ namespace UnityGLTF.Interactivity.VisualScripting
         {
             var varValue = GetVariableValue(unit, out string varName, out string cSharpVarType);
 
-            if (GltfTypes.TypeIndex(cSharpVarType) == -1)
-            {
-                UnitExportLogging.AddErrorLog(unit, "Type not supported for variable: " + cSharpVarType);
-            }
+            // Missing variable, missing type or unsupported type: GetVariableValue already logged the reason on the unit.
+            // Callers must treat -1 as "not exportable" instead of indexing the variable list with it.
+            if (string.IsNullOrEmpty(cSharpVarType) || GltfTypes.TypeIndex(cSharpVarType) == -1)
+                return -1;
             
             var variableIndex = AddVariableWithIdIfNeeded(varName, varValue, unit.kind, cSharpVarType);
             return variableIndex;
@@ -442,6 +449,27 @@ namespace UnityGLTF.Interactivity.VisualScripting
             
             ApplyInteractivityExtension();
             OutputUnitLogs();
+            RefreshOpenGraphWindows();
+        }
+
+        /// <summary>
+        /// Visual Scripting caches node analysis, so open graph windows only show the new export logs
+        /// (see InteractivityUnitAnalyzer) after they were analysed again.
+        /// </summary>
+        private static void RefreshOpenGraphWindows()
+        {
+            foreach (var window in GraphWindow.tabs.ToArray())
+            {
+                try
+                {
+                    window.context?.DescribeAndAnalyze();
+                    window.Repaint();
+                }
+                catch (Exception e)
+                {
+                    Debug.LogException(e);
+                }
+            }
         }
         
         private static IEnumerable<ScriptMachine> GetScriptMachines(Transform root) =>

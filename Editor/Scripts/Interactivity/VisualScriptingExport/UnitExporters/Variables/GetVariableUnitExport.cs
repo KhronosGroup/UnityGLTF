@@ -88,14 +88,19 @@ namespace UnityGLTF.Interactivity.VisualScripting.Export
                 }
             }
             
+            if (string.IsNullOrEmpty(cSharpVarType))
+                return false; // missing variable or type, reason is logged on the unit
+            
             var typeIndex = GltfTypes.TypeIndex(cSharpVarType);
             if (typeIndex == -1)
             {
-                UnitExportLogging.AddErrorLog(unit, "Unsupported type");
+                UnitExportLogging.AddErrorLog(unit, $"Variable \"{varName}\" has a type that can't be exported: {cSharpVarType}");
                 return false;
             }
             
             var variableIndex = unitExporter.vsExportContext.AddVariableIfNeeded(unit);
+            if (variableIndex < 0)
+                return false; // reason is logged on the unit
             VariablesHelpers.GetVariable(unitExporter, variableIndex, out var valueSocket);
             valueSocket.MapToPort(unit.value);
             return true;

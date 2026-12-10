@@ -23,6 +23,8 @@ namespace UnityGLTF.Interactivity.VisualScripting.Export
             
             
             var variableIndex = unitExporter.vsExportContext.AddVariableIfNeeded(unit);
+            if (variableIndex < 0)
+                return false; // reason is logged on the unit
             var node = VariablesHelpers.SetVariable(unitExporter, variableIndex, out var valueSocket, out var flowIn, out var flowOut);
 
             var variableType = unitExporter.vsExportContext.variables[variableIndex].Type;

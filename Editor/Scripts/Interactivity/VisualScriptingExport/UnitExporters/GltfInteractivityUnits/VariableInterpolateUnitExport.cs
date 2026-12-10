@@ -30,6 +30,8 @@ namespace UnityGLTF.Interactivity.VisualScripting.Export
             
             var useSlerp = false;
             var varId = unitExporter.vsExportContext.AddVariableIfNeeded(unit);
+            if (varId < 0)
+                return false; // reason is logged on the unit
             node.Configuration[Variable_InterpolateNode.IdConfigVariable].Value = varId;
             node.Configuration[Variable_InterpolateNode.IdConfigUseSlerp].Value = useSlerp;
             node.FlowIn(Variable_InterpolateNode.IdFlowIn).MapToControlInput(unit.assign);

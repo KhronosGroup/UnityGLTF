@@ -106,10 +106,10 @@ namespace UnityGLTF.Interactivity.VisualScripting
 
             if (UnitExportLogging.unitLogMessages.TryGetValue(target, out var logMessages))
             {
+                if (logMessages.HasErrors())
+                    yield return Warning.Error($"Last Gltf Export Errors: {System.Environment.NewLine} {logMessages.GetErrorsAsString()}");
                 if (logMessages.HasWarnings())
                     yield return Warning.Caution($"Last Gltf Export Warnings: {System.Environment.NewLine} {logMessages.GetWarningsAsString()}");
-                else if (logMessages.HasErrors())
-                    yield return Warning.Error($"Last Gltf Export Errors: {System.Environment.NewLine} {logMessages.GetErrorsAsString()}");
                 
             }
             

@@ -4,8 +4,16 @@ namespace UnityGLTF.Interactivity.Export
 {
     public class VariablesHelpers
     {
+        private static void CheckVariableId(INodeExporter exporter, int id)
+        {
+            if (id < 0 || id >= exporter.Context.variables.Count)
+                throw new System.ArgumentOutOfRangeException(nameof(id), id,
+                    "Invalid variable index. The variable was not registered, e.g. because its type is missing or not supported.");
+        }
+        
         public static GltfInteractivityExportNode GetVariable(INodeExporter exporter, int id, out ValueOutRef value)
         {
+            CheckVariableId(exporter, id);
             var node = exporter.CreateNode<Variable_GetNode>();
             
             var varType = exporter.Context.variables[id].Type;
@@ -18,6 +26,7 @@ namespace UnityGLTF.Interactivity.Export
         
         public static GltfInteractivityExportNode SetVariable(INodeExporter exporter, int id)
         {
+            CheckVariableId(exporter, id);
             var node = exporter.CreateNode<Variable_SetNode>();
             node.Configuration[Variable_SetNode.IdConfigVarIndices].Value = new int[] {id};
             node.ValueIn(id.ToString()).SetType(TypeRestriction.LimitToType(exporter.Context.variables[id].Type));
@@ -26,6 +35,7 @@ namespace UnityGLTF.Interactivity.Export
 
         public static GltfInteractivityExportNode SetVariableStaticValue(INodeExporter exporter, int id, object value, out FlowInRef flowIn, out FlowOutRef flowOut)
         {
+            CheckVariableId(exporter, id);
             var node = exporter.CreateNode<Variable_SetNode>();
             
             var variableType = exporter.Context.variables[id].Type;
@@ -52,6 +62,7 @@ namespace UnityGLTF.Interactivity.Export
         
         public static GltfInteractivityExportNode SetVariable(INodeExporter exporter, int id, out ValueInRef value, out FlowInRef flowIn, out FlowOutRef flowOut)
         {
+            CheckVariableId(exporter, id);
             var node = exporter.CreateNode<Variable_SetNode>();
             
             var variableType = exporter.Context.variables[id].Type;
