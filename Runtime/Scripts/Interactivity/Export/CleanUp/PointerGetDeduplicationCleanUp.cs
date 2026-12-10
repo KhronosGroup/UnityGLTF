@@ -6,15 +6,17 @@ namespace UnityGLTF.Interactivity.Export
 {
     public class PointerGetDeduplicationCleanUp : ICleanUp
     {
-#if UNITY_EDITOR
-        [UnityEditor.InitializeOnLoadMethod]
-#else
-        [UnityEngine.RuntimeInitializeOnLoadMethod]
-#endif
-        private static void Register()
-        {
-            CleanUpRegistry.RegisterCleanUp(new PointerGetDeduplicationCleanUp());
-        }
+        // Deactivated: DeduplicationCleanUp merges identical pointer/get nodes (and all other pure nodes).
+        // MergeSameGetPointersNodes is still used directly by ComposeAndDecomposeCleanUp.
+// #if UNITY_EDITOR
+//         [UnityEditor.InitializeOnLoadMethod]
+// #else
+//         [UnityEngine.RuntimeInitializeOnLoadMethod]
+// #endif
+//         private static void Register()
+//         {
+//             CleanUpRegistry.RegisterCleanUp(new PointerGetDeduplicationCleanUp());
+//         }
         
         
         public static void MergeSameGetPointersNodes(CleanUpTask task, string pointer, string pointerInputName)

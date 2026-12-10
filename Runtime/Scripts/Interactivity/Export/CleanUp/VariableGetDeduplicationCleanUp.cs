@@ -5,15 +5,16 @@ namespace UnityGLTF.Interactivity.Export
 {
     public class VariableGetDeduplicationCleanUp : ICleanUp
     {
-#if UNITY_EDITOR
-        [UnityEditor.InitializeOnLoadMethod]
-#else
-        [UnityEngine.RuntimeInitializeOnLoadMethod]
-#endif
-        private static void Register()
-        {
-            CleanUpRegistry.RegisterCleanUp(new VariableGetDeduplicationCleanUp());
-        }
+        // Deactivated: DeduplicationCleanUp merges identical variable/get nodes (and all other pure nodes).
+// #if UNITY_EDITOR
+//         [UnityEditor.InitializeOnLoadMethod]
+// #else
+//         [UnityEngine.RuntimeInitializeOnLoadMethod]
+// #endif
+//         private static void Register()
+//         {
+//             CleanUpRegistry.RegisterCleanUp(new VariableGetDeduplicationCleanUp());
+//         }
         
         
         public static void MergeSameGetVariableNodes(CleanUpTask task, int varId)
