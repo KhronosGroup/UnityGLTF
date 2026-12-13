@@ -120,7 +120,7 @@ public class MaterialColorSpaceTests
 		for (var i = 0; i < times.Length; i++)
 		{
 			var t = times[i][0];
-			AssertColor(Color.Lerp(start, end, t).linear, values[i], 3, $"sample at {t:F3}s");
+			AssertColor(Color.Lerp(start, end, t).linear, values[i], property.Components, $"sample at {t:F3}s");
 		}
 	}
 
@@ -137,7 +137,7 @@ public class MaterialColorSpaceTests
 
 		Assert.IsNotNull(clips, "no animation imported");
 		var bindings = clips.SelectMany(c => AnimationUtility.GetCurveBindings(c).Select(b => (clip: c, binding: b))).ToArray();
-		foreach (var (channel, index) in new[] { ("r", 0), ("g", 1), ("b", 2) })
+		foreach (var (channel, index) in new[] { ("r", 0), ("g", 1), ("b", 2), ("a", 3) }.Take(property.Components))
 		{
 			var propertyName = $"material.{property.Name}.{channel}";
 			var match = bindings.FirstOrDefault(b => b.binding.propertyName == propertyName);
@@ -148,7 +148,7 @@ public class MaterialColorSpaceTests
 		}
 	}
 
-	private static (Color start, Color end) AnimationColors() => (new Color(0.2f, 0.4f, 0.6f, 1f), new Color(0.8f, 0.5f, 0.1f, 1f));
+	private static (Color start, Color end) AnimationColors() => (new Color(0.2f, 0.4f, 0.6f, 0.8f), new Color(0.8f, 0.5f, 0.1f, 0.4f));
 
 	private static void AssertColor(Color expected, Color actual, int components, string message) =>
 		AssertColor(expected, new[] { actual.r, actual.g, actual.b, actual.a }, components, message);
